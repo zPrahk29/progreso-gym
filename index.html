@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi progreso · Gym</title>
+<style>
+body{margin:0;background:#111820;color:#f4f7f3;font:15px Segoe UI,sans-serif}
+*{box-sizing:border-box}main{max-width:1100px;margin:auto;padding:32px 22px 60px}
+h1{font-size:42px;letter-spacing:-1px;margin:0}h2{margin:0;font-size:21px}p{line-height:1.5}small,.muted{color:#adbbc5}
+.accent{color:#c6f36b}.eyebrow{color:#c6f36b;font-weight:bold;letter-spacing:2px;font-size:12px}
+.card{background:#1c2730;border:1px solid #364650;border-radius:16px;padding:22px;margin:18px 0}
+.fields{display:grid;grid-template-columns:1fr 1.6fr .7fr .7fr .7fr;gap:12px}
+label{display:block;color:#c9d5db;font-size:13px;font-weight:600}input{display:block;width:100%;margin:6px 0 12px;padding:10px;border:1px solid #51616c;border-radius:8px;background:#111a20;color:white;font:inherit}
+button,.file{display:inline-block;border:1px solid #4b5e68;border-radius:8px;background:#2b3a43;color:white;padding:9px 13px;cursor:pointer;font:600 13px Segoe UI,sans-serif}
+button:hover,.file:hover{background:#41535c}button.primary{background:#c6f36b;color:#162311;border-color:#c6f36b}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.stat{background:#111a20;border-radius:10px;padding:12px}.stat strong{display:block;font-size:24px;color:#c6f36b}
+.scroll{overflow:auto}table{width:100%;min-width:750px;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #374750;padding:11px 8px;vertical-align:top}th{font-size:11px;color:#adbbc5;text-transform:uppercase}td button{padding:5px 8px;margin-right:4px}.up{color:#c6f36b}.down{color:#ffa992}.file input,#cancel,#undo{display:none}
+@media(max-width:700px){.fields,.stats{grid-template-columns:1fr 1fr}h1{font-size:32px}}
+body{background:radial-gradient(circle at 90% 0%,#203326 0,transparent 35%),#0d1519;color:#eef5ed;font-family:Segoe UI,sans-serif}main{max-width:1120px;padding:42px 24px 80px}header{padding:28px 4px 32px}h1{font-size:clamp(36px,5vw,58px);letter-spacing:-2px;line-height:1.05}h2{letter-spacing:-.4px}.card{background:linear-gradient(145deg,#18252a,#141e23);border:1px solid #31433b;border-radius:20px;padding:26px;box-shadow:0 18px 45px #0002}.eyebrow{letter-spacing:2.4px}.stat{border:1px solid #31433b;background:#101c20;border-radius:14px;padding:16px}.stat strong{color:#d8ff83}input{background:#0f1a1d;border-color:#42544d;color:#fff;border-radius:10px}input:focus{outline:2px solid #c6f36b;outline-offset:2px}button,.file{border-radius:10px;transition:background .15s,transform .15s}button:hover,.file:hover{transform:translateY(-1px)}button:focus-visible,.file:focus-within{outline:2px solid #c6f36b;outline-offset:3px}th{color:#c6f36b}td,th{border-color:#344740}.summary{background:linear-gradient(120deg,#243c2c,#1a2925);border:1px solid #536c42;border-radius:15px;padding:18px 20px;margin:20px 0}.summary h3{margin:0 0 8px;color:#d8ff83}.summary p{margin:6px 0;line-height:1.55}.summary small{color:#b8c8b7}@media(max-width:700px){main{padding:24px 16px 60px}.card{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><div class="eyebrow">TU ENTRENAMIENTO, EN CLARO</div><h1>Mi progreso <span class="accent">· gym</span></h1><p class="muted">Apunta tus entrenamientos y mira cómo cambian tus pesos semana a semana.</p></header>
+<section class="card"><h2>Registrar entrenamiento</h2><p class="muted">Una entrada por ejercicio y combinación de peso y repeticiones.</p>
+    <form id="form"><div class="fields">
+        <label>Fecha<input id="date" type="date" required></label>
+        <label>Ejercicio<input id="exercise" list="names" maxlength="100" placeholder="Ej. press banca" required><datalist id="names"></datalist></label>
+        <label>Peso (kg)<input id="weight" type="number" min="0" max="10000" step="any" placeholder="40" required></label>
+        <label>Series<input id="sets" type="number" min="1" max="1000" step="1" placeholder="3" required></label>
+        <label>Reps por serie<input id="reps" type="number" min="1" max="1000" step="1" placeholder="10" required></label>
+    </div><label>Nota opcional<input id="note" maxlength="200" placeholder="Ej. técnica o cómo te sentiste"></label>
+    <button class="primary" type="submit" id="save">Guardar entrada</button> <button type="button" id="cancel">Cancelar edición</button> <span id="status" class="accent" role="status"></span></form></section>
+    <section class="card"><div class="row"><div><div class="eyebrow">TU SEMANA</div><h2 id="range"></h2><small>De lunes a domingo</small></div><div><button id="prev">← Anterior</button> <button id="today">Esta semana</button> <button id="next">Siguiente →</button></div></div>
+        <div class="stats"><div class="stat"><strong id="days">0</strong><small>Días registrados</small></div><div class="stat"><strong id="exercises">0</strong><small>Ejercicios distintos</small></div><div class="stat"><strong id="series">0</strong><small>Series totales</small></div><div class="stat"><strong id="volume">0 kg</strong><small>Volumen aproximado</small></div></div>
+        <div class="summary" aria-live="polite"><h3>Tu resumen semanal</h3><p id="insight">Añade una entrada para ver tu resumen.</p><small>Resumen automático basado en tus registros; no es asesoramiento ni utiliza IA.</small></div>
+        <div class="scroll"><table><thead><tr><th>Día</th><th>Ejercicio</th><th>Series × reps</th><th>Peso</th><th>Cambio*</th><th>Nota</th><th>Acciones</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <p class="muted"><small>* Diferencia frente al mayor peso anotado para el mismo ejercicio en la última fecha anterior. Las repeticiones pueden ser distintas: el peso no cuenta toda la historia. Volumen = kg × series × reps.</small></p><button id="undo">Deshacer eliminación</button></section>
+        <section class="card"><h2>Tus datos son tuyos</h2><p class="muted">Se guardan en este navegador y equipo, no en una cuenta. Si borras los datos del navegador o cambias de equipo, puedes perderlos. Descarga una copia de seguridad de vez en cuando. Importar añade entradas que falten.</p><button id="export">Descargar copia</button> <label class="file">Importar copia<input id="import" type="file" accept=".json,application/json"></label></section>
+        </main>
+        <script>
+        const $ = id => document.getElementById(id);
+        const KEY = 'mi-progreso-gym-v1';
+        let data = [], editing = null, deleted = null;
+        try { data = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(data)) throw Error(); } catch(e) { data = []; $('status').textContent = 'No se pudieron leer los datos locales.'; }
+        function commit(next) { try { localStorage.setItem(KEY, JSON.stringify(next)); data = next; return true; } catch(e) { $('status').textContent = 'No se pudo guardar. Comprueba el almacenamiento del navegador.'; return false; } }
+        function iso(d) { return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'); }
+        function add(s,n) { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return iso(d); }
+        function week(s) { const d = new Date(s+'T12:00:00'); return add(s,-((d.getDay()+6)%7)); }
+        const num = n => new Intl.NumberFormat('es-ES',{maximumFractionDigits:3}).format(n);
+        const pretty = s => new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',year:'numeric'}).format(new Date(s+'T12:00:00'));
+        const norm = s => s.trim().toLocaleLowerCase('es');
+        let start = week(iso(new Date()));
+        $('date').value = iso(new Date());
+        function cell(row,value,cls) { const td=document.createElement('td'); td.textContent=value; if(cls) td.className=cls; row.appendChild(td); return td; }
+        function changeFor(x) { const earlier=data.filter(y=>norm(y.exercise)===norm(x.exercise) && y.date<x.date); if(!earlier.length) return null; const last=earlier.map(y=>y.date).sort().pop(); return x.weight-Math.max(...earlier.filter(y=>y.date===last).map(y=>y.weight)); }
+        function render() {
+            const end=add(start,6), list=data.filter(x=>x.date>=start && x.date<=end);
+            const prevList=data.filter(x=>x.date>=add(start,-7)&&x.date<start), dNow=new Set(list.map(x=>x.date)).size, dPrev=new Set(prevList.map(x=>x.date)).size, vNow=list.reduce((s,x)=>s+x.weight*x.sets*x.reps,0), vPrev=prevList.reduce((s,x)=>s+x.weight*x.sets*x.reps,0); $('insight').textContent=list.length ? 'Registraste '+dNow+' día(s) y '+list.length+' entrada(s), con '+num(vNow)+' kg de volumen. '+(prevList.length ? 'La semana anterior: '+dPrev+' día(s) y '+num(vPrev)+' kg de volumen ('+(vNow-vPrev>0?'+':'')+num(vNow-vPrev)+' kg).':'Aún no hay registros en la semana anterior para comparar.') : 'No hay entradas en esta semana. Registra un entrenamiento para empezar.';
+            $('range').textContent=pretty(start)+' — '+pretty(end);
+            $('days').textContent=new Set(list.map(x=>x.date)).size;
+            $('exercises').textContent=new Set(list.map(x=>norm(x.exercise))).size;
+            $('series').textContent=num(list.reduce((s,x)=>s+x.sets,0));
+            $('volume').textContent=num(list.reduce((s,x)=>s+x.weight*x.sets*x.reps,0))+' kg';
+            $('names').replaceChildren(); [...new Set(data.map(x=>x.exercise))].sort().forEach(n=>{const o=document.createElement('option'); o.value=n; $('names').appendChild(o);});
+            const body=$('rows'); body.replaceChildren();
+            for(let i=0;i<7;i++) {
+                const day=add(start,i), entries=list.filter(x=>x.date===day), label=new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric'}).format(new Date(day+'T12:00:00'));
+                if(!entries.length) { const tr=document.createElement('tr'); cell(tr,label); const td=cell(tr,'Sin registrar','muted'); td.colSpan=6; body.appendChild(tr); continue; }
+                entries.forEach(x=>{
+                const tr=document.createElement('tr'); cell(tr,label); cell(tr,x.exercise); cell(tr,x.sets+' × '+x.reps); cell(tr,num(x.weight)+' kg');
+                const delta=changeFor(x); cell(tr,delta===null?'Sin anterior':(delta>0?'+':'')+num(delta)+' kg',delta>0?'up':delta<0?'down':'');
+                cell(tr,x.note || '—'); const actions=cell(tr,'');
+                const edit=document.createElement('button'); edit.textContent='Editar'; edit.type='button'; edit.onclick=()=>editEntry(x); actions.appendChild(edit);
+                const del=document.createElement('button'); del.textContent='Eliminar'; del.type='button'; del.onclick=()=>removeEntry(x); actions.appendChild(del); body.appendChild(tr);
+                });
+                }
+                $('undo').style.display=deleted?'inline-block':'none';
+            }
+            function resetForm() { editing=null; $('form').reset(); $('date').value=iso(new Date()); $('save').textContent='Guardar entrada'; $('cancel').style.display='none'; }
+            function editEntry(x) { editing=x.id; ['date','exercise','weight','sets','reps','note'].forEach(k=>$(k).value=x[k]); $('save').textContent='Guardar cambios'; $('cancel').style.display='inline-block'; $('status').textContent='Editando entrada'; window.scrollTo({top:0,behavior:'smooth'}); }
+            function removeEntry(x) { if(!confirm('¿Eliminar esta entrada? Puedes deshacerlo mientras esta página siga abierta.')) return; if(commit(data.filter(y=>y.id!==x.id))) { deleted=x; if(editing===x.id) resetForm(); $('status').textContent='Entrada eliminada'; render(); } }
+            $('undo').onclick=()=>{ if(deleted && commit([...data,deleted])) { deleted=null; $('status').textContent='Entrada recuperada'; render(); } };
+            $('cancel').onclick=()=>{resetForm(); $('status').textContent='Edición cancelada';};
+            $('prev').onclick=()=>{start=add(start,-7); render();};
+            $('next').onclick=()=>{start=add(start,7); render();};
+            $('today').onclick=()=>{start=week(iso(new Date())); render();};
+            $('form').onsubmit=e=>{ e.preventDefault(); const name=$('exercise').value.trim(); if(!name){$('status').textContent='Escribe un ejercicio'; return;} const x={id:editing || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2), date:$('date').value, exercise:name, weight:Number($('weight').value), sets:Number($('sets').value), reps:Number($('reps').value), note:$('note').value.trim()}; const next=editing?data.map(y=>y.id===editing?x:y):[...data,x]; if(commit(next)){start=week(x.date); resetForm(); $('status').textContent='Entrada guardada'; render();} };
+            const valid=x=>x && typeof x.id==='string' && typeof x.date==='string' && x.date.length===10 && !isNaN(new Date(x.date+'T12:00:00').getTime()) && typeof x.exercise==='string' && x.exercise.trim().length>0 && x.exercise.length<=100 && Number.isFinite(x.weight) && x.weight>=0 && x.weight<=10000 && Number.isInteger(x.sets) && x.sets>0 && x.sets<=1000 && Number.isInteger(x.reps) && x.reps>0 && x.reps<=1000 && typeof x.note==='string' && x.note.length<=200;
+            $('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,entries:data},null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='mi-progreso-gym-copia.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);};
+            $('import').onchange=async e=>{const file=e.target.files[0]; if(!file) return; try{const obj=JSON.parse(await file.text()); if(obj.version!==1 || !Array.isArray(obj.entries) || !obj.entries.every(valid)) throw Error(); const seen=new Set(data.map(x=>x.id)), extra=[]; obj.entries.forEach(x=>{if(!seen.has(x.id)){seen.add(x.id); extra.push(x);}}); if(commit([...data,...extra])){ $('status').textContent='Importadas '+extra.length+' entradas nuevas'; render(); }}catch(err){$('status').textContent='Copia no válida; no se importó nada';} e.target.value='';};
+            render();
+
+        </script>
+        <script src="plan.js"></script>
+        </html>
